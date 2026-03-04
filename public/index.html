@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🍰 Cake Shop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🍰 Online Cake Shop</h1>
+</header>
+
+<nav>
+  <a href="index.html">Products</a>
+  <a href="cart.html">Cart</a>
+  <a href="orders.html">Orders</a>
+</nav>
+
+<div class="container">
+  <h2>Our Cakes 🎂</h2>
+  <div id="products"></div>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+fetch("/api/products")
+.then(res => res.json())
+.then(data => {
+  const container = document.getElementById("products");
+
+  data.forEach(product => {
+    container.innerHTML += `
+      <div class="card">
+        <h3>${product.name}</h3>
+        <p>${product.description}</p>
+        <p>₹${product.price}</p>
+        <button onclick="addToCart(${product.id}, '${product.name}', ${product.price})">
+          Add to Cart
+        </button>
+      </div>
+    `;
+  });
+});
+
+function addToCart(id, name, price) {
+
+  const existing = cart.find(item => item.id === id);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({ id, name, price, quantity: 1 });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Added to cart!");
+}
+</script>
+
+</body>
+</html>

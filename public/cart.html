@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header><h1>🛒 Your Cart</h1></header>
+
+<nav>
+  <a href="index.html">Products</a>
+  <a href="cart.html">Cart</a>
+  <a href="orders.html">Orders</a>
+</nav>
+
+<div class="container">
+  <div id="cartItems"></div>
+
+  <h3>Total: ₹<span id="total"></span></h3>
+
+  <h3>Place Order</h3>
+  <input type="text" id="name" placeholder="Your Name">
+  <input type="text" id="address" placeholder="Your Address">
+  <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+const container = document.getElementById("cartItems");
+
+function loadCart() {
+  container.innerHTML = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.quantity;
+
+    container.innerHTML += `
+      <div class="card">
+        <h3>${item.name}</h3>
+        <p>₹${item.price}</p>
+        <p>Quantity: ${item.quantity}</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("total").innerText = total;
+}
+
+loadCart();
+
+function placeOrder() {
+
+  const name = document.getElementById("name").value;
+  const address = document.getElementById("address").value;
+
+  if (!name || !address || cart.length === 0) {
+    alert("Fill details & add items");
+    return;
+  }
+
+  fetch("/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      customerName: name,
+      address: address,
+      items: cart
+    })
+  })
+  .then(res => res.json())
+  .then(() => {
+    alert("Order placed successfully!");
+    localStorage.removeItem("cart");
+    window.location.href = "orders.html";
+  });
+}
+</script>
+
+</body>
+</html>

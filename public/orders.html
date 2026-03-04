@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Orders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header><h1>📦 Order History</h1></header>
+
+<nav>
+  <a href="index.html">Products</a>
+  <a href="cart.html">Cart</a>
+  <a href="orders.html">Orders</a>
+</nav>
+
+<div class="container">
+  <div id="orders"></div>
+</div>
+
+<script>
+fetch("/api/orders")
+.then(res => res.json())
+.then(data => {
+
+  const container = document.getElementById("orders");
+
+  data.forEach(order => {
+    container.innerHTML += `
+      <div class="card">
+        <h3>Order #${order.orderId}</h3>
+        <p><strong>Name:</strong> ${order.customerName}</p>
+        <p><strong>Total:</strong> ₹${order.totalAmount}</p>
+        <p><strong>Date:</strong> ${new Date(order.date).toLocaleString()}</p>
+      </div>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>
